@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StudyWork Scheduler</title>
+  <link rel="stylesheet" href="scheduler_css.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-icon">⏱</span>
+        <span class="logo-text">StudyWork<span>Scheduler</span></span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="total-est-box">
+        <span class="est-label">Total Estimasi</span>
+        <span class="est-value" id="totalEstimation">0 jam 0 menit</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+  <main class="main-layout">
+
+    <!-- SIDEBAR: Task Input -->
+    <aside class="sidebar">
+      <h2 class="sidebar-title">Tambah Task</h2>
+
+      <!-- Tab Work / Course -->
+      <div class="tab-group">
+        <button class="tab-btn active" data-tab="work" onclick="switchTab('work')">💼 Work</button>
+        <button class="tab-btn" data-tab="course" onclick="switchTab('course')">📚 Course</button>
+      </div>
+
+      <!-- Form Input -->
+      <div class="form-card" id="formWork">
+        <div class="form-badge work">Work</div>
+        <div class="form-group">
+          <label>Nama Pekerjaan</label>
+          <input type="text" id="workName" placeholder="Contoh: Laporan Bulanan" />
+        </div>
+        <div class="form-group">
+          <label>Jam Mulai</label>
+          <input type="time" id="workStart" />
+        </div>
+        <div class="form-group">
+          <label>Jam Selesai</label>
+          <input type="time" id="workEnd" />
+        </div>
+        <div class="form-group">
+          <label>Prioritas</label>
+          <select id="workPriority">
+            <option value="high">🔴 Tinggi</option>
+            <option value="medium" selected>🟡 Sedang</option>
+            <option value="low">🟢 Rendah</option>
+          </select>
+        </div>
+        <button class="btn-add" onclick="addTask('work')">+ Tambah Work Task</button>
+      </div>
+
+      <div class="form-card hidden" id="formCourse">
+        <div class="form-badge course">Course</div>
+        <div class="form-group">
+          <label>Nama Mata Kuliah / Tugas</label>
+          <input type="text" id="courseName" placeholder="Contoh: Tugas Algoritma" />
+        </div>
+        <div class="form-group">
+          <label>Jam Mulai</label>
+          <input type="time" id="courseStart" />
+        </div>
+        <div class="form-group">
+          <label>Jam Selesai</label>
+          <input type="time" id="courseEnd" />
+        </div>
+        <div class="form-group">
+          <label>Prioritas</label>
+          <select id="coursePriority">
+            <option value="high">🔴 Tinggi</option>
+            <option value="medium" selected>🟡 Sedang</option>
+            <option value="low">🟢 Rendah</option>
+          </select>
+        </div>
+        <button class="btn-add course" onclick="addTask('course')">+ Tambah Course Task</button>
+      </div>
+
+      <!-- Task List Preview -->
+      <div class="task-preview">
+        <div class="preview-section">
+          <h3>💼 Work <span class="badge work" id="workCount">0</span></h3>
+          <ul id="workList" class="mini-list"></ul>
+        </div>
+        <div class="preview-section">
+          <h3>📚 Course <span class="badge course" id="courseCount">0</span></h3>
+          <ul id="courseList" class="mini-list"></ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENT: Monitoring + Active Timer -->
+    <section class="content">
+
+      <!-- Active Task Timer -->
+      <div class="active-card" id="activeCard">
+        <div class="active-header">
+          <div>
+            <p class="active-label" id="activeType">—</p>
+            <h2 class="active-name" id="activeName">Belum Ada Task Aktif</h2>
+          </div>
+          <div class="active-time-range" id="activeTimeRange">—</div>
+        </div>
+        <div class="countdown-ring-wrap">
+          <svg class="ring" viewBox="0 0 200 200">
+            <circle class="ring-bg" cx="100" cy="100" r="88"/>
+            <circle class="ring-progress" id="ringProgress" cx="100" cy="100" r="88"
+              stroke-dasharray="553" stroke-dashoffset="553"/>
+          </svg>
+          <div class="countdown-center">
+            <span class="countdown-display" id="countdownDisplay">--:--</span>
+            <span class="countdown-sub" id="countdownSub">menunggu task</span>
+          </div>
+        </div>
+        <div class="active-controls">
+          <button class="btn-done" id="btnDone" onclick="markDone()" disabled>✅ Selesai</button>
+          <button class="btn-skip" id="btnSkip" onclick="skipTask()" disabled>⏭ Lewati</button>
+          <button class="btn-start" id="btnStart" onclick="startSchedule()">▶ Mulai Jadwal</button>
+        </div>
+      </div>
+
+      <!-- Monitoring Table -->
+      <div class="monitor-card">
+        <div class="monitor-header">
+          <h3>📋 Monitoring Jadwal</h3>
+          <div class="filter-group">
+            <button class="filter-btn active" onclick="filterMonitor('all', this)">Semua</button>
+            <button class="filter-btn" onclick="filterMonitor('work', this)">Work</button>
+            <button class="filter-btn" onclick="filterMonitor('course', this)">Course</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="monitor-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Jenis</th>
+                <th>Nama Task</th>
+                <th>Jam</th>
+                <th>Durasi</th>
+                <th>Prioritas</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="monitorBody">
+              <tr class="empty-row">
+                <td colspan="8">Belum ada task. Tambahkan task di sidebar kiri.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- RECOMMENDATION MODAL -->
+  <div class="modal-overlay hidden" id="recModal">
+    <div class="modal">
+      <div class="modal-icon">🎉</div>
+      <h3 id="recTitle">Task Selesai!</h3>
+      <p id="recMessage">Task berikutnya yang direkomendasikan:</p>
+      <div class="rec-task-card" id="recTaskCard"></div>
+      <div class="modal-actions">
+        <button class="btn-accept" onclick="acceptRecommendation()">✅ Mulai Sekarang</button>
+        <button class="btn-later" onclick="closeModal()">⏸ Nanti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALARM AUDIO -->
+  <audio id="alarmSound" loop>
+    <source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" type="audio/ogg">
+  </audio>
+
+  <script src="scheduler_js.js"></script>
+</body>
+</html>
